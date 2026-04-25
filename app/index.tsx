@@ -41,8 +41,11 @@ export default function HomeScreen() {
   useEffect(() => {
     async function initialize() {
       setIsLoading(true);
-      await loadProducts();
-      setIsLoading(false);
+      try {
+        await loadProducts();
+      } finally {
+        setIsLoading(false);
+      }
     }
 
     void initialize();
