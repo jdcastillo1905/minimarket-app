@@ -26,15 +26,18 @@ export function ProductForm({ onSubmit }: ProductFormProps) {
   function validateForm(): { isValid: boolean; payload?: CreateProductInput } {
     const nextErrors: ProductFormErrors = {};
     const normalizedName = nombre.trim();
-    const parsedPrice = Number(precio);
+    const normalizedPrice = precio.trim();
+    const parsedPrice = Number.parseInt(normalizedPrice, 10);
     const parsedStock = Number(stock);
 
     if (!normalizedName) {
       nextErrors.nombre = 'El nombre es obligatorio.';
     }
 
-    if (!precio.trim()) {
+    if (!normalizedPrice) {
       nextErrors.precio = 'El precio es obligatorio.';
+    } else if (!/^\d+$/.test(normalizedPrice)) {
+      nextErrors.precio = 'El precio debe ser un numero entero sin decimales.';
     } else if (Number.isNaN(parsedPrice) || parsedPrice <= 0) {
       nextErrors.precio = 'El precio debe ser mayor que 0.';
     }
@@ -95,9 +98,9 @@ export function ProductForm({ onSubmit }: ProductFormProps) {
       <Text style={styles.label}>Precio *</Text>
       <TextInput
         value={precio}
-        onChangeText={setPrecio}
+        onChangeText={(text) => setPrecio(text.replace(/[^\d]/g, ''))}
         placeholder="Ej: 1490"
-        keyboardType="decimal-pad"
+        keyboardType="number-pad"
         style={styles.input}
       />
       {errors.precio ? <Text style={styles.errorText}>{errors.precio}</Text> : null}

@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Product } from '@/src/types/Product';
+import { formatCurrency } from '@/src/utils/formatCurrency';
 
 type ProductCardProps = {
   product: Product;
@@ -9,15 +10,33 @@ type ProductCardProps = {
 
 export function ProductCard({ product, onDelete }: ProductCardProps) {
   const categoryLabel = product.categoria?.trim() ? product.categoria : 'Sin categoria';
+  const formattedPrice = formatCurrency(product.precio);
+
+  function confirmDelete() {
+    Alert.alert(
+      'Confirmar eliminacion',
+      `Se eliminara el producto "${product.nombre}".`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () => {
+            void onDelete(product.id);
+          },
+        },
+      ]
+    );
+  }
 
   return (
     <View style={styles.card}>
       <Text style={styles.name}>{product.nombre}</Text>
-      <Text style={styles.detail}>Precio: ${product.precio.toFixed(2)}</Text>
+      <Text style={styles.detail}>Precio: {formattedPrice}</Text>
       <Text style={styles.detail}>Stock: {product.stock}</Text>
       <Text style={styles.detail}>Categoria: {categoryLabel}</Text>
 
-      <Pressable style={styles.deleteButton} onPress={() => onDelete(product.id)}>
+      <Pressable style={styles.deleteButton} onPress={confirmDelete}>
         <Text style={styles.deleteButtonText}>Eliminar producto</Text>
       </Pressable>
     </View>
