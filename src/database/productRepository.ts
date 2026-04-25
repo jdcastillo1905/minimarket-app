@@ -14,22 +14,35 @@ const DATABASE_NAME = 'minimarket.db';
 const TABLE_NAME = 'productos';
 
 let isInitialized = false;
-const databasePromise = SQLite.openDatabaseAsync(DATABASE_NAME);
+let database: SQLite.SQLiteDatabase | null = null;
 
 async function getDatabase() {
-  const db = await databasePromise;
+  if (database === null) {
+    try {
+      const openedDatabase = await SQLite.openDatabaseAsync(DATABASE_NAME);
+      database = openedDatabase;
+    } catch (error) {
+      throw new Error(`No se pudo abrir la base de datos: ${String(error)}`);
+    }
+  }
+
+  const db = database;
 
   if (!isInitialized) {
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre TEXT NOT NULL,
-        precio REAL NOT NULL CHECK(precio > 0),
-        stock INTEGER NOT NULL CHECK(stock >= 0),
-        categoria TEXT
-      );
-    `);
-    isInitialized = true;
+    try {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          nombre TEXT NOT NULL,
+          precio REAL NOT NULL CHECK(precio > 0),
+          stock INTEGER NOT NULL CHECK(stock >= 0),
+          categoria TEXT
+        );
+      `);
+      isInitialized = true;
+    } catch (error) {
+      throw new Error(`No se pudo preparar la tabla de productos: ${String(error)}`);
+    }
   }
 
   return db;
