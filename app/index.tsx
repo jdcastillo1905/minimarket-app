@@ -23,14 +23,18 @@ export default function HomeScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [sqliteError, setSqliteError] = useState<string | null>(null);
 
   const loadProducts = useCallback(async () => {
     try {
       await initializeProductTable();
       const list = await getAllProducts();
       setProducts(list);
+      setSqliteError(null);
     } catch (error) {
-      Alert.alert('Error', String(error));
+      const message = `Error al cargar productos: ${String(error)}`;
+      setSqliteError(message);
+      Alert.alert('Error SQLite', message);
     }
   }, []);
 
@@ -48,8 +52,11 @@ export default function HomeScreen() {
     try {
       await insertProduct(product);
       await loadProducts();
+      setSqliteError(null);
     } catch (error) {
-      Alert.alert('Error', String(error));
+      const message = `Error al guardar producto: ${String(error)}`;
+      setSqliteError(message);
+      Alert.alert('Error SQLite', message);
     }
   }
 
@@ -57,8 +64,11 @@ export default function HomeScreen() {
     try {
       await deleteProductById(id);
       await loadProducts();
+      setSqliteError(null);
     } catch (error) {
-      Alert.alert('Error', String(error));
+      const message = `Error al eliminar producto: ${String(error)}`;
+      setSqliteError(message);
+      Alert.alert('Error SQLite', message);
     }
   }
 
@@ -82,6 +92,12 @@ export default function HomeScreen() {
       <View style={styles.container}>
         <Text style={styles.title}>Minimarket App</Text>
         <Text style={styles.subtitle}>Gestion basica de productos con SQLite local.</Text>
+
+        {sqliteError ? (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorBannerText}>{sqliteError}</Text>
+          </View>
+        ) : null}
 
         <ProductForm onSubmit={handleAddProduct} />
 
@@ -124,6 +140,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#334155',
     marginBottom: 14,
+  },
+  errorBanner: {
+    backgroundColor: '#fee2e2',
+    borderWidth: 1,
+    borderColor: '#ef4444',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  errorBannerText: {
+    color: '#991b1b',
+    fontSize: 13,
+    fontWeight: '600',
   },
   listContent: {
     paddingBottom: 24,

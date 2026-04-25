@@ -53,6 +53,14 @@ npm run android
 npm run web
 ```
 
-## 8. Nota sobre App.js
+## 8. Uso paso a paso de la app
+1. Inicia la app con `npx expo start` y abre en Expo Go o emulador.
+2. Completa nombre, precio en pesos chilenos (entero), stock y categoria opcional.
+3. Presiona **Agregar producto** para guardar en SQLite local.
+4. Revisa el listado actualizado en la parte inferior.
+5. Para eliminar, presiona **Eliminar producto** y confirma la accion en el dialogo.
+6. Si ocurre un problema de SQLite, se mostrara un mensaje de error visible en pantalla.
+
+## 9. Nota sobre App.js
 Este proyecto usa **Expo Router** (rutas basadas en archivos).  
 Por eso la entrada principal vive en `app/` y **no requiere `App.js`**.
