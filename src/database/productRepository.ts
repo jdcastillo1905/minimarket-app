@@ -13,7 +13,9 @@ function init() {
         nombre TEXT NOT NULL,
         precio REAL NOT NULL,
         stock INTEGER NOT NULL,
-        categoria TEXT
+        categoria TEXT,
+        imagenUri TEXT,
+        codigoBarra TEXT
       );
     `);
     isInitialized = true;
@@ -44,12 +46,14 @@ export function insertProduct(product: CreateProductInput) {
   try {
     init();
     db.runSync(
-      `INSERT INTO productos (nombre, precio, stock, categoria) VALUES (?, ?, ?, ?)`,
+      `INSERT INTO productos (nombre, precio, stock, categoria, imagenUri, codigoBarra) VALUES (?, ?, ?, ?, ?, ?)`,
       [
         product.nombre,
         product.precio,
         product.stock,
         product.categoria ?? null,
+        product.imagenUri ?? null,
+        product.codigoBarra ?? null,
       ]
     );
   } catch (e) {
